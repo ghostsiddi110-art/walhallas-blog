@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Walhallas Marshal FC — Official Blog</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              dark: '#0f0f0f',
+              gray: '#1f1f1f',
+              accent: '#c9a84c',      // gold
+              'accent-deep': '#7a5c1e',
+              'accent-hover': '#dbb850',
+              crimson: '#8b1a1a',
+              'crimson-dark': '#5c0f0f',
+            }
+          },
+          fontFamily: {
+            sans: ['Manrope', 'sans-serif']
+          },
+          letterSpacing: {
+            tighter: '-0.04em',
+            tight: '-0.02em'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0f0f0f; color: #ffffff; font-family: 'Manrope', sans-serif; }
+
+    .noise-overlay {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    }
+
+    .glass-card {
+      background: rgba(20, 20, 20, 0.6);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .card-border-gradient {
+      position: relative;
+      background: rgba(31, 31, 31, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .card-border-gradient::before {
+      content: '';
+      position: absolute; inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(135deg, rgba(255,255,255,0.08), transparent 40%, transparent 60%, rgba(255,255,255,0.03));
+      pointer-events: none;
+    }
+
+    .hero-overlay {
+      background: linear-gradient(to top, rgba(15,15,15,1) 0%, rgba(15,15,15,0.6) 40%, transparent 100%);
+    }
+
+    .hero-top-gradient {
+      background: linear-gradient(to bottom, rgba(15,15,15,0.8), transparent);
+    }
+
+    .img-overlay {
+      background: linear-gradient(to top, rgba(0,0,0,0.7), transparent 50%);
+    }
+
+    .fade-in {
+      opacity: 0; transform: translateY(20px);
+      transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+    }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+    .btn-glow {
+      box-shadow: 0 0 20px rgba(201, 168, 76, 0.2);
+      transition: all 0.3s ease;
+    }
+    .btn-glow:hover {
+      box-shadow: 0 0 30px rgba(201, 168, 76, 0.4);
+      background: #dbb850;
+    }
+
+    .article-card:hover .article-img {
+      transform: scale(1.05);
+    }
+    .article-card:hover {
+      border-color: rgba(255,215,0,0.25);
+      transform: translateY(-4px);
+    }
+    .article-card {
+      transition: transform 0.5s ease, border-color 0.3s ease;
+    }
+
+    .category-btn.active {
+      background: #c9a84c;
+      color: #0f0f0f;
+      border-color: #c9a84c;
+      font-weight: 600;
+    }
+
+    .score-pulse {
+      animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    .live-dot {
+      animation: livePulse 1.5s ease-in-out infinite;
+    }
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+      50% { opacity: 0.8; box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+    }
+
+    .marquee-track {
+      display: flex;
+      animation: marquee 30s linear infinite;
+    }
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #121212; }
+    ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #555; }
+
+    .toast {
+      transform: translateY(100px); opacity: 0;
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* ===== JUMP ANIMATION ===== */
+    @keyframes jumpIn {
+      0% { transform: translateY(-80px) scale(0.8); opacity: 0; }
+      50% { transform: translateY(10px) scale(1.04); opacity: 1; }
+      70% { transform: translateY(-5px) scale(0.98); }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .jump-in {
+      animation: jumpIn 0.9s 0.2s cubic-bezier(0.68, -0.55, 0.27, 1.55) both;
+    }
+
+    /* ===== FLOATING CONTACT PANEL ===== */
+    .contact-panel {
+      position: fixed;
+      bottom: 25px;
+      right: 25px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 12px;
+      animation: bounceInRight 1s 1s both;
+    }
+
+    @keyframes bounceInRight {
+      0% { opacity: 0; transform: translateX(80px); }
+      60% { opacity: 1; transform: translateX(-10px); }
+      80% { transform: translateX(5px); }
+      100% { transform: translateX(0); }
+    }
+
+    .contact-btn {
+      background: rgba(201, 168, 76, 0.9);
+      color: #0f0f0f;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 50px;
+      padding: 0.7rem 1.4rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+      transition: all 0.3s ease;
+      text-decoration: none;
+      backdrop-filter: blur(8px);
+      font-size: 0.9rem;
+    }
+
+    .contact-btn:hover {
+      transform: translateY(-3px) scale(1.03);
+      border-color: rgba(255,255,255,0.5);
+      box-shadow: 0 10px 25px rgba(201,168,76,0.4);
+    }
+
+    .contact-btn span { font-size: 1.3rem; }
+
+    .contact-btn.whatsapp {
+      background: rgba(37, 211, 102, 0.9);
+      color: #fff;
+      border-color: #25d366;
+    }
+    .contact-btn.whatsapp:hover { background: #25d366; border-color: #fff; }
+
+    .contact-btn.email {
+      background: rgba(220, 220, 220, 0.15);
+      border-color: rgba(255,255,255,0.3);
+      color: #fff;
+    }
+    .contact-btn.email:hover { background: rgba(255,255,255,0.2); border-color: #fff; }
+
+    .contact-btn.instagram {
+      background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+      border: none;
+      color: #fff;
+    }
+    .contact-btn.instagram:hover { opacity: 0.9; transform: translateY(-3px) scale(1.03); }
+
+    /* ========== PAGE STYLES ========== */
+    .page { display: none; }
+    .page.active-page { display: block; }
+
+    /* additional hover effects */
+    .nav-link {
+      transition: color 0.3s, background-color 0.3s;
+    }
+    .nav-link:hover { color: #c9a84c; }
+    .nav-link.active-link { color: #c9a84c; font-weight: 600; }
+  </style>
+</head>
+<body class="antialiased">
+  <div class="noise-overlay"></div>
+
+  <!-- NAVIGATION -->
+  <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+    <div class="max-w-[1400px] mx-auto px-5 md:px-8 py-4 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-2.5 group" onclick="navigateTo('home')">
+        <div class="w-9 h-9 rounded-lg bg-brand-accent flex items-center justify-center">
+          <i data-lucide="goal" class="w-5 h-5 text-brand-dark"></i>
+        </div>
+        <span class="text-lg font-bold tracking-tight text-white">Walhallas Marshal</span>
+      </a>
+
+      <div class="hidden md:flex items-center gap-6">
+        <a href="#" onclick="navigateTo('home')" class="text-sm text-white/60 hover:text-brand-accent transition-colors nav-link" data-page="home">Home</a>
+        <a href="#" onclick="navigateTo('articles')" class="text-sm text-white/60 hover:text-brand-accent transition-colors nav-link" data-page="articles">Articles</a>
+        <a href="#" onclick="navigateTo('matches')" class="text-sm text-white/60 hover:text-brand-accent transition-colors nav-link" data-page="matches">Live Scores</a>
+        <a href="#" onclick="navigateTo('about')" class="text-sm text-white/60 hover:text-brand-accent transition-colors nav-link" data-page="about">About</a>
+        <a href="#" onclick="navigateTo('contact')" class="text-sm text-white/60 hover:text-brand-accent transition-colors nav-link" data-page="contact">Contact</a>
+        <a href="#" onclick="navigateTo('podcast')" class="text-sm text-white/60 hover:text-brand-accent transition-colors nav-link" data-page="podcast">Podcast</a>
+      </div>
+
+      <div class="hidden md:flex items-center gap-3">
+        <a href="#newsletter" onclick="navigateTo('home'); setTimeout(() => document.getElementById('newsletter-section').scrollIntoView({behavior:'smooth'}), 200)" class="px-5 py-2.5 bg-brand-accent text-brand-dark text-sm font-bold rounded-full btn-glow">
+          Subscribe
+        </a>
+      </div>
+
+      <button id="mobileMenuBtn" class="md:hidden w-10 h-10 rounded-full border border-white/10 flex items-center justify-center">
+        <i data-lucide="menu" class="w-5 h-5 text-white/80"></i>
+      </button>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="hidden md:hidden glass-card mx-5 mb-4 rounded-2xl overflow-hidden">
+      <div class="p-6 flex flex-col gap-4">
+        <a href="#" onclick="navigateTo('home'); closeMobileMenu()" class="text-base text-white/70 hover:text-white">Home</a>
+        <a href="#" onclick="navigateTo('articles'); closeMobileMenu()" class="text-base text-white/70 hover:text-white">Articles</a>
+        <a href="#" onclick="navigateTo('matches'); closeMobileMenu()" class="text-base text-white/70 hover:text-white">Live Scores</a>
+        <a href="#" onclick="navigateTo('about'); closeMobileMenu()" class="text-base text-white/70 hover:text-white">About</a>
+        <a href="#" onclick="navigateTo('contact'); closeMobileMenu()" class="text-base text-white/70 hover:text-white">Contact</a>
+        <a href="#" onclick="navigateTo('podcast'); closeMobileMenu()" class="text-base text-white/70 hover:text-white">Podcast</a>
+        <hr class="border-white/10">
+        <a href="#newsletter" onclick="navigateTo('home'); closeMobileMenu(); setTimeout(() => document.getElementById('newsletter-section').scrollIntoView({behavior:'smooth'}), 200)" class="px-5 py-3 bg-brand-accent text-brand-dark text-sm font-bold rounded-full text-center btn-glow">Subscribe</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ================= HOME PAGE ================= -->
+  <div id="home-page" class="page active-page">
+    <!-- HERO -->
+    <section class="relative h-[90vh] min-h-[650px] overflow-hidden">
+      <img src="https://picsum.photos/seed/footballstadium/1600/900.jpg" alt="Football Stadium" class="absolute inset-0 w-full h-full object-cover scale-105 opacity-50">
+      <div class="absolute inset-0 hero-top-gradient"></div>
+      <div class="absolute inset-0 hero-overlay"></div>
+      <div class="relative z-10 h-full flex flex-col justify-end max-w-[1400px] mx-auto px-5 md:px-8 pb-16 md:pb-20">
+        <div class="fade-in">
+          <div class="flex items-center gap-3 mb-5">
+            <span class="px-3 py-1 bg-brand-accent/20 border border-brand-accent/30 rounded-full text-[11px] font-bold text-brand-accent uppercase tracking-wider">⚽ Official Blog</span>
+            <span class="text-[13px] text-white/40">Est. 1987</span>
+          </div>
+          <h1 class="text-4xl md:text-6xl lg:text-7xl font-extrabold tracking-tighter leading-[0.9] max-w-4xl mb-5 jump-in">
+            Welcome to <span class="text-brand-accent">Walhallas</span><br>Marshal FC
+          </h1>
+          <p class="text-base md:text-lg text-white/50 max-w-xl mb-8 leading-relaxed font-light">
+            Match reports, player stories, transfer news, and exclusive behind‑the‑scenes content — all in one place.
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <button onclick="navigateTo('articles')" class="px-7 py-3.5 bg-brand-accent text-brand-dark text-sm font-bold rounded-full btn-glow inline-flex items-center gap-2">
+              Read Blog
+              <i data-lucide="arrow-down-right" class="w-4 h-4"></i>
+            </button>
+            <button onclick="navigateTo('matches')" class="px-7 py-3.5 border border-white/15 text-white/80 text-sm font-semibold rounded-full hover:bg-white/5 transition-all duration-300 inline-flex items-center gap-2">
+              Live Scores
+              <span class="w-1.5 h-1.5 bg-red-400 rounded-full live-dot"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TICKER BAR -->
+    <div class="relative z-10 border-y border-white/5 bg-brand-dark overflow-hidden">
+      <div class="marquee-track py-3">
+        <div class="flex items-center gap-8 px-4 whitespace-nowrap">
+          <span class="text-[13px] text-white/40 flex items-center gap-2"><span class="w-1 h-1 bg-green-400 rounded-full"></span>MCI 0-2 WAL</span>
+          <span class="text-[13px] text-white/40 flex items-center gap-2"><span class="w-1 h-1 bg-green-400 rounded-full"></span>ARS 1-3 WAL</span>
+          <span class="text-[13px] text-white/40 flex items-center gap-2"><span class="w-1 h-1 bg-red-400 rounded-full live-dot"></span>LIV 1-1 WAL 67'</span>
+          <span class="text-[13px] text-white/40 flex items-center gap-2"><span class="w-1 h-1 bg-green-400 rounded-full"></span>CHE 0-4 WAL</span>
+          <span class="text-[13px] text-white/40 flex items-center gap-2"><span class="w-1 h-1 bg-green-400 rounded-full"></span>TOT 1-2 WAL</span>
+          <span class="text-[13px] text-white/40 flex items-center gap-2"><span class="w-1 h-1 bg-green-400 rounded-full"></span>MUN 0-1 WAL</span>
+          <span class="text-[13px] text-white/40 flex items-center gap-2"><span class="w-1 h-1 bg-green-400 rounded-full"></span>NEW 2-2 WAL</span>
+          <span class="text-[13px] text-white/40 flex items-center gap-2"><span class="w-1 h-1 bg-green-400 rounded-full"></span>FUL 0-3 WAL</span>
+        </div>
+        <div class="flex items-center gap-8 px-4 whitespace-nowrap">
+          <span class="text-[13px] text-white/40 flex items-center gap-2"><span class="w-1 h-1 bg-green-400 rounded-full"></span>MCI 0-2 WAL</span>
+          <span class="text-[13px] text-white/40 flex items-center gap-2"><span class="w-1 h-1 bg-green-400 rounded-full"></span>ARS 1-3 WAL</span>
+          <span class="text-[13px] text-white/40 flex items-center gap-2"><span class="w-1 h-1 bg-red-400 rounded-full live-dot"></span>LIV 1-1 WAL 67'</span>
+          <span class="text-[13px] text-white/40 flex items-center gap-2"><span class="w-1 h-1 bg-green-400 rounded-full"></span>CHE 0-4 WAL</span>
+          <span class="text-[13px] text-white/40 flex items-center gap-2"><span class="w-1 h-1 bg-green-400 rounded-full"></span>TOT 1-2 WAL</span>
+          <span class="text-[13px] text-white/40 flex items-center gap-2"><span class="w-1 h-1 bg-green-400 rounded-full"></span>MUN 0-1 WAL</span>
+          <span class="text-[13px] text-white/40 flex items-center gap-2"><span class="w-1 h-1 bg-green-400 rounded-full"></span>NEW 2-2 WAL</span>
+          <span class="text-[13px] text-white/40 flex items-center gap-2"><span class="w-1 h-1 bg-green-400 rounded-full"></span>FUL 0-3 WAL</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- FEATURED STORY -->
+    <div class="max-w-[1400px] mx-auto px-5 md:px-8 pt-16 md:pt-24">
+      <div class="fade-in">
+        <div class="flex items-center gap-3 mb-8">
+          <div class="w-1 h-6 bg-brand-accent rounded-full"></div>
+          <h2 class="text-[11px] font-bold uppercase tracking-[0.15em] text-white/40">Featured Story</h2>
+        </div>
+        <div class="group grid grid-cols-1 lg:grid-cols-2 gap-0 card-border-gradient rounded-2xl overflow-hidden">
+          <div class="relative h-64 lg:h-auto overflow-hidden">
+            <img src="https://picsum.photos/seed/tacticalboard/800/600.jpg" alt="Tactical Analysis" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 opacity-80">
+            <div class="img-overlay absolute inset-0"></div>
+            <div class="absolute top-4 left-4">
+              <span class="px-3 py-1 bg-brand-accent/20 border border-brand-accent/30 rounded-full text-[11px] font-bold text-brand-accent uppercase tracking-wider">Tactical Analysis</span>
+            </div>
+          </div>
+          <div class="p-8 md:p-12 flex flex-col justify-center">
+            <span class="text-[13px] text-white/30 mb-4">December 14, 2024 · 12 min read</span>
+            <h3 class="text-2xl md:text-3xl font-bold tracking-tight leading-tight mb-4 group-hover:text-brand-accent transition-colors duration-300">
+              How Arteta's Inverted Pyramid Is Redefining Arsenal's Attack
+            </h3>
+            <p class="text-[15px] text-white/45 leading-relaxed mb-6 font-light">
+              A deep dive into Mikel Arteta's evolving tactical framework, the emergence of the inverted fullback role, and how Arsenal's fluid front three is creating nightmares for Premier League defences.
+            </p>
+            <div class="flex items-center gap-4">
+              <img src="https://picsum.photos/seed/author1/80/80.jpg" alt="Author" class="w-9 h-9 rounded-full object-cover border border-white/10">
+              <div>
+                <p class="text-sm font-semibold">James Thornton</p>
+                <p class="text-[12px] text-white/35">Tactical Editor</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Newsletter (Home) -->
+    <div id="newsletter-section" class="max-w-[1400px] mx-auto px-5 md:px-8 pt-20">
+      <div class="fade-in">
+        <div class="relative rounded-2xl overflow-hidden">
+          <img src="https://picsum.photos/seed/footballcrowd/1400/500.jpg" alt="" class="absolute inset-0 w-full h-full object-cover opacity-25">
+          <div class="absolute inset-0 bg-gradient-to-r from-brand-dark via-brand-dark/90 to-transparent"></div>
+          <div class="relative z-10 p-8 md:p-14 lg:p-20 max-w-xl">
+            <h2 class="text-2xl md:text-3xl font-bold tracking-tight mb-3">📬 Never Miss a Match Insight</h2>
+            <p class="text-[15px] text-white/40 leading-relaxed mb-8 font-light">Join 24,000+ fans who get our weekly tactical breakdown and transfer roundup every Monday.</p>
+            <form id="newsletterForm" class="flex flex-col sm:flex-row gap-3" onsubmit="handleNewsletter(event)">
+              <input type="email" required placeholder="your@email.com" class="flex-1 px-5 py-3.5 bg-white/5 border border-white/10 rounded-full text-sm text-white placeholder:text-white/25 outline-none focus:border-brand-accent/50 transition-colors duration-300">
+              <button type="submit" class="px-7 py-3.5 bg-brand-accent text-brand-dark text-sm font-bold rounded-full btn-glow whitespace-nowrap">Subscribe Free</button>
+            </form>
+            <div id="newsletterMsg" class="mt-3 text-[13px] hidden"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ARTICLES PAGE ================= -->
+  <div id="articles-page" class="page">
+    <section class="max-w-[1400px] mx-auto px-5 md:px-8 pt-28 pb-20">
+      <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight mb-8 jump-in">📰 <span class="text-brand-accent">Latest</span> Articles</h1>
+      <div class="flex flex-wrap gap-2 mb-10">
+        <button onclick="filterArticles('all')" class="category-btn active px-4 py-2 rounded-full border border-white/10 text-[13px] font-medium text-white/50 hover:text-white hover:border-white/20 transition-all duration-300">All</button>
+        <button onclick="filterArticles('tactics')" class="category-btn px-4 py-2 rounded-full border border-white/10 text-[13px] font-medium text-white/50 hover:text-white hover:border-white/20 transition-all duration-300">Tactics</button>
+        <button onclick="filterArticles('transfers')" class="category-btn px-4 py-2 rounded-full border border-white/10 text-[13px] font-medium text-white/50 hover:text-white hover:border-white/20 transition-all duration-300">Transfers</button>
+        <button onclick="filterArticles('opinion')" class="category-btn px-4 py-2 rounded-full border border-white/10 text-[13px] font-medium text-white/50 hover:text-white hover:border-white/20 transition-all duration-300">Opinion</button>
+        <button onclick="filterArticles('ucl')" class="category-btn px-4 py-2 rounded-full border border-white/10 text-[13px] font-medium text-white/50 hover:text-white hover:border-white/20 transition-all duration-300">Champions League</button>
+        <button onclick="filterArticles('prem')" class="category-btn px-4 py-2 rounded-full border border-white/10 text-[13px] font-medium text-white/50 hover:text-white hover:border-white/20 transition-all duration-300">Premier League</button>
+      </div>
+
+      <div id="articlesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Article cards same as before, data-category attributes unchanged -->
+        <article class="article-card card-border-gradient rounded-2xl overflow-hidden" data-category="tactics">
+          <div class="relative h-52 overflow-hidden"><img src="https://picsum.photos/seed/footballpitch/600/400.jpg" class="article-img absolute inset-0 w-full h-full object-cover transition-transform duration-700 opacity-75"><div class="img-overlay absolute inset-0"></div><span class="absolute top-4 left-4 px-3 py-1 bg-white/10 backdrop-blur-sm border border-white/10 rounded-full text-[11px] font-bold text-white/70 uppercase tracking-wider">Tactics</span></div>
+          <div class="p-6"><span class="text-[12px] text-white/30">Dec 13, 2024 · 8 min</span><h3 class="text-lg font-bold tracking-tight mt-2 mb-3 leading-snug hover:text-brand-accent transition-colors duration-300 cursor-pointer">The 3-2-5 Revolution: Why Every Top Team Is Switching Shape</h3><p class="text-[14px] text-white/40 leading-relaxed font-light line-clamp-2">From Guardiola to Xabi Alonso, the shift to a back three with advanced wingbacks is the defining tactical trend of 2024.</p></div>
+        </article>
+        <article class="article-card card-border-gradient rounded-2xl overflow-hidden" data-category="transfers">
+          <div class="relative h-52 overflow-hidden"><img src="https://picsum.photos/seed/transfernews/600/400.jpg" class="article-img absolute inset-0 w-full h-full object-cover transition-transform duration-700 opacity-75"><div class="img-overlay absolute inset-0"></div><span class="absolute top-4 left-4 px-3 py-1 bg-yellow-500/15 backdrop-blur-sm border border-yellow-500/20 rounded-full text-[11px] font-bold text-yellow-400 uppercase tracking-wider">Transfer</span></div>
+          <div class="p-6"><span class="text-[12px] text-white/30">Dec 12, 2024 · 5 min</span><h3 class="text-lg font-bold tracking-tight mt-2 mb-3 leading-snug hover:text-brand-accent transition-colors duration-300 cursor-pointer">€115m Done Deal: Wirtz to Liverpool Confirmed for Summer</h3><p class="text-[14px] text-white/40 leading-relaxed font-light line-clamp-2">After months of negotiations, Liverpool have finally agreed terms with Leverkusen for their star playmaker.</p></div>
+        </article>
+        <article class="article-card card-border-gradient rounded-2xl overflow-hidden" data-category="ucl">
+          <div class="relative h-52 overflow-hidden"><img src="https://picsum.photos/seed/championsleague/600/400.jpg" class="article-img absolute inset-0 w-full h-full object-cover transition-transform duration-700 opacity-75"><div class="img-overlay absolute inset-0"></div><span class="absolute top-4 left-4 px-3 py-1 bg-blue-500/15 backdrop-blur-sm border border-blue-500/20 rounded-full text-[11px] font-bold text-blue-400 uppercase tracking-wider">UCL</span></div>
+          <div class="p-6"><span class="text-[12px] text-white/30">Dec 11, 2024 · 10 min</span><h3 class="text-lg font-bold tracking-tight mt-2 mb-3 leading-snug hover:text-brand-accent transition-colors duration-300 cursor-pointer">Champions League League Phase: Who's In, Who's Out After Matchday 6</h3><p class="text-[14px] text-white/40 leading-relaxed font-light line-clamp-2">The new Swiss format has delivered drama. We break down every team's chances heading into the final two matchdays.</p></div>
+        </article>
+        <article class="article-card card-border-gradient rounded-2xl overflow-hidden" data-category="opinion">
+          <div class="relative h-52 overflow-hidden"><img src="https://picsum.photos/seed/messiportrait/600/400.jpg" class="article-img absolute inset-0 w-full h-full object-cover transition-transform duration-700 opacity-75"><div class="img-overlay absolute inset-0"></div><span class="absolute top-4 left-4 px-3 py-1 bg-purple-500/15 backdrop-blur-sm border border-purple-500/20 rounded-full text-[11px] font-bold text-purple-400 uppercase tracking-wider">Opinion</span></div>
+          <div class="p-6"><span class="text-[12px] text-white/30">Dec 10, 2024 · 7 min</span><h3 class="text-lg font-bold tracking-tight mt-2 mb-3 leading-snug hover:text-brand-accent transition-colors duration-300 cursor-pointer">Why Haaland vs Mbappé Is the Rivalry Football Deserves Right Now</h3><p class="text-[14px] text-white/40 leading-relaxed font-light line-clamp-2">Two generational talents, two contrasting styles, one burning question: who will define this decade?</p></div>
+        </article>
+        <article class="article-card card-border-gradient rounded-2xl overflow-hidden" data-category="prem">
+          <div class="relative h-52 overflow-hidden"><img src="https://picsum.photos/seed/premierleague/600/400.jpg" class="article-img absolute inset-0 w-full h-full object-cover transition-transform duration-700 opacity-75"><div class="img-overlay absolute inset-0"></div><span class="absolute top-4 left-4 px-3 py-1 bg-green-500/15 backdrop-blur-sm border border-green-500/20 rounded-full text-[11px] font-bold text-green-400 uppercase tracking-wider">Premier League</span></div>
+          <div class="p-6"><span class="text-[12px] text-white/30">Dec 9, 2024 · 6 min</span><h3 class="text-lg font-bold tracking-tight mt-2 mb-3 leading-snug hover:text-brand-accent transition-colors duration-300 cursor-pointer">Nottingham Forest's Shock Title Bid: A Fairytale or a Mirage?</h3><p class="text-[14px] text-white/40 leading-relaxed font-light line-clamp-2">Nuno Espírito Santo has built something special at the City Ground. But can they sustain this form until May?</p></div>
+        </article>
+        <article class="article-card card-border-gradient rounded-2xl overflow-hidden" data-category="tactics">
+          <div class="relative h-52 overflow-hidden"><img src="https://picsum.photos/seed/defensive/600/400.jpg" class="article-img absolute inset-0 w-full h-full object-cover transition-transform duration-700 opacity-75"><div class="img-overlay absolute inset-0"></div><span class="absolute top-4 left-4 px-3 py-1 bg-white/10 backdrop-blur-sm border border-white/10 rounded-full text-[11px] font-bold text-white/70 uppercase tracking-wider">Tactics</span></div>
+          <div class="p-6"><span class="text-[12px] text-white/30">Dec 8, 2024 · 9 min</span><h3 class="text-lg font-bold tracking-tight mt-2 mb-3 leading-snug hover:text-brand-accent transition-colors duration-300 cursor-pointer">The Death of the Traditional No.6 — And What's Replacing It</h3><p class="text-[14px] text-white/40 leading-relaxed font-light line-clamp-2">Rodri's injury exposed a wider truth: the game is evolving past the sitting midfielder. Here's what comes next.</p></div>
+        </article>
+      </div>
+      <div id="noResults" class="hidden text-center py-20"><i data-lucide="search-x" class="w-12 h-12 text-white/10 mx-auto mb-4"></i><p class="text-white/30 text-sm">No articles found in this category.</p></div>
+      <div class="flex justify-center mt-12">
+        <button id="loadMoreBtn" class="px-8 py-3.5 border border-white/10 text-white/60 text-sm font-semibold rounded-full hover:bg-white/5 hover:border-white/20 hover:text-white transition-all duration-300 inline-flex items-center gap-2">Load More Articles <i data-lucide="chevron-down" class="w-4 h-4"></i></button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= LIVE SCORES PAGE ================= -->
+  <div id="matches-page" class="page">
+    <section class="max-w-[1400px] mx-auto px-5 md:px-8 pt-28 pb-20">
+      <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight mb-8 jump-in">⚡ <span class="text-red-400">Live</span> Scores</h1>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="card-border-gradient rounded-xl p-6"><div class="flex items-center justify-between mb-4"><span class="text-[11px] font-bold text-red-400 uppercase tracking-wider flex items-center gap-1.5"><span class="w-1.5 h-1.5 bg-red-400 rounded-full live-dot"></span> 67'</span><span class="text-[11px] text-white/25">Premier League</span></div><div class="space-y-3"><div class="flex justify-between"><div class="flex items-center gap-2"><div class="w-8 h-8 rounded-full bg-red-600/20 flex items-center justify-center text-xs font-bold text-red-400">LIV</div><span class="text-sm font-semibold">Liverpool</span></div><span class="text-lg font-bold">1</span></div><div class="flex justify-between"><div class="flex items-center gap-2"><div class="w-8 h-8 rounded-full bg-blue-600/20 flex items-center justify-center text-xs font-bold text-blue-400">CHE</div><span class="text-sm font-semibold">Chelsea</span></div><span class="text-lg font-bold">1</span></div></div><div class="mt-4 pt-3 border-t border-white/5 text-[11px] text-white/30">⚽ Salah 34' — ⚽ Palmer 52'</div></div>
+        <div class="card-border-gradient rounded-xl p-6"><div class="flex items-center justify-between mb-4"><span class="text-[11px] font-bold text-white/30 uppercase">FT</span><span class="text-[11px] text-white/25">Premier League</span></div><div class="space-y-3"><div class="flex justify-between"><div class="flex items-center gap-2"><div class="w-8 h-8 rounded-full bg-red-700/20 flex items-center justify-center text-xs font-bold text-red-300">ARS</div><span class="text-sm font-semibold">Arsenal</span></div><span class="text-lg font-bold text-brand-accent">2</span></div><div class="flex justify-between"><div class="flex items-center gap-2"><div class="w-8 h-8 rounded-full bg-sky-600/20 flex items-center justify-center text-xs font-bold text-sky-400">MCI</div><span class="text-sm font-semibold">Man City</span></div><span class="text-lg font-bold">1</span></div></div><div class="mt-4 pt-3 border-t border-white/5 text-[11px] text-white/30">⚽ Havertz 12', 78' — ⚽ Haaland 55'</div></div>
+        <div class="card-border-gradient rounded-xl p-6"><div class="flex items-center justify-between mb-4"><span class="text-[11px] font-bold text-white/30 uppercase">FT</span><span class="text-[11px] text-white/25">La Liga</span></div><div class="space-y-3"><div class="flex justify-between"><div class="flex items-center gap-2"><div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-xs font-bold text-white/70">RMA</div><span class="text-sm font-semibold">Real Madrid</span></div><span class="text-lg font-bold text-brand-accent">3</span></div><div class="flex justify-between"><div class="flex items-center gap-2"><div class="w-8 h-8 rounded-full bg-blue-800/20 flex items-center justify-center text-xs font-bold text-blue-300">BAR</div><span class="text-sm font-semibold">Barcelona</span></div><span class="text-lg font-bold">0</span></div></div><div class="mt-4 pt-3 border-t border-white/5 text-[11px] text-white/30">⚽ Vinícius 22', Bellingham 61', Mbappé 88'</div></div>
+        <div class="card-border-gradient rounded-xl p-6"><div class="flex items-center justify-between mb-4"><span class="text-[11px] font-bold text-red-400 uppercase flex items-center gap-1.5"><span class="w-1.5 h-1.5 bg-red-400 rounded-full live-dot"></span> 81'</span><span class="text-[11px] text-white/25">Serie A</span></div><div class="space-y-3"><div class="flex justify-between"><div class="flex items-center gap-2"><div class="w-8 h-8 rounded-full bg-blue-900/20 flex items-center justify-center text-xs font-bold text-blue-400">INT</div><span class="text-sm font-semibold">Inter</span></div><span class="text-lg font-bold">2</span></div><div class="flex justify-between"><div class="flex items-center gap-2"><div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-xs font-bold text-white/60">NAP</div><span class="text-sm font-semibold">Napoli</span></div><span class="text-lg font-bold">0</span></div></div><div class="mt-4 pt-3 border-t border-white/5 text-[11px] text-white/30">⚽ Martinez 8', 67'</div></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= ABOUT PAGE ================= -->
+  <div id="about-page" class="page">
+    <section class="max-w-[1400px] mx-auto px-5 md:px-8 pt-28 pb-20">
+      <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight mb-8 jump-in">🏟️ <span class="text-brand-accent">About</span> Walhallas Marshal</h1>
+      <div class="grid md:grid-cols-2 gap-10">
+        <div class="card-border-gradient p-8 rounded-2xl">
+          <h2 class="text-2xl font-bold mb-4 text-brand-accent">Our Story</h2>
+          <p class="text-white/60 leading-relaxed">Founded in 1987, Walhallas Marshal FC has grown from a local neighborhood team into one of the most respected clubs in the region. With 12 league titles and 8 cup wins, our legacy is built on passion, discipline, and an unbreakable bond with our supporters.</p>
+          <div class="mt-6 grid grid-cols-2 gap-4 text-center">
+            <div><span class="text-3xl font-bold text-brand-accent">38</span><p class="text-[13px] text-white/40">Years of Glory</p></div>
+            <div><span class="text-3xl font-bold text-brand-accent">2,500+</span><p class="text-[13px] text-white/40">Members</p></div>
+          </div>
+        </div>
+        <div class="card-border-gradient p-8 rounded-2xl">
+          <h2 class="text-2xl font-bold mb-4 text-brand-accent">Mission</h2>
+          <p class="text-white/60 leading-relaxed">To develop world‑class talent from our academy, play attacking, fearless football, and bring the community together through the beautiful game. Every match is a celebration of the Marshal spirit.</p>
+          <div class="mt-6 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-full bg-brand-accent/20 flex items-center justify-center"><i data-lucide="shield" class="w-6 h-6 text-brand-accent"></i></div>
+            <p class="text-sm text-white/50">Official Club Motto: "Strength in Unity"</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= CONTACT PAGE ================= -->
+  <div id="contact-page" class="page">
+    <section class="max-w-[1400px] mx-auto px-5 md:px-8 pt-28 pb-20">
+      <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight mb-8 jump-in">📞 <span class="text-brand-accent">Contact</span> Us</h1>
+      <div class="grid md:grid-cols-3 gap-6">
+        <a href="https://wa.me/923139483901" target="_blank" class="card-border-gradient p-8 rounded-2xl flex flex-col items-center text-center hover:border-brand-accent/40 transition-all">
+          <div class="w-14 h-14 rounded-full bg-green-500/20 flex items-center justify-center mb-4"><i data-lucide="message-circle" class="w-7 h-7 text-green-400"></i></div>
+          <h3 class="text-lg font-bold mb-2">WhatsApp</h3>
+          <p class="text-white/50 text-sm">+92 313 9483901</p>
+        </a>
+        <a href="mailto:ghostsdddi110@gmail.com" class="card-border-gradient p-8 rounded-2xl flex flex-col items-center text-center hover:border-brand-accent/40 transition-all">
+          <div class="w-14 h-14 rounded-full bg-blue-500/20 flex items-center justify-center mb-4"><i data-lucide="mail" class="w-7 h-7 text-blue-400"></i></div>
+          <h3 class="text-lg font-bold mb-2">Email</h3>
+          <p class="text-white/50 text-sm">ghostsdddi110@gmail.com</p>
+        </a>
+        <a href="https://instagram.com/ghostmarshal" target="_blank" class="card-border-gradient p-8 rounded-2xl flex flex-col items-center text-center hover:border-brand-accent/40 transition-all">
+          <div class="w-14 h-14 rounded-full bg-pink-500/20 flex items-center justify-center mb-4"><i data-lucide="instagram" class="w-7 h-7 text-pink-400"></i></div>
+          <h3 class="text-lg font-bold mb-2">Instagram</h3>
+          <p class="text-white/50 text-sm">@ghostmarshal</p>
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= PODCAST PAGE ================= -->
+  <div id="podcast-page" class="page">
+    <section class="max-w-[1400px] mx-auto px-5 md:px-8 pt-28 pb-20">
+      <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight mb-8 jump-in">🎙️ <span class="text-brand-accent">Marshal</span> Podcast</h1>
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="card-border-gradient p-6 rounded-2xl">
+          <h3 class="text-xl font-bold mb-2">Episode 12 – The Tactical Deep Dive</h3>
+          <p class="text-white/40 text-sm mb-4">We break down the 3-2-5 formation with special guest coach Marco Silva.</p>
+          <audio controls class="w-full mt-3"><source src="#" type="audio/mpeg">Your browser does not support the audio element.</audio>
+        </div>
+        <div class="card-border-gradient p-6 rounded-2xl">
+          <h3 class="text-xl font-bold mb-2">Episode 11 – Transfer Window Special</h3>
+          <p class="text-white/40 text-sm mb-4">All the rumours, done deals, and what to expect in January.</p>
+          <audio controls class="w-full mt-3"><source src="#" type="audio/mpeg">Your browser does not support the audio element.</audio>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- FOOTER (visible on all pages) -->
+  <footer class="border-t border-white/5 mt-auto">
+    <div class="max-w-[1400px] mx-auto px-5 md:px-8 py-12">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+        <p class="text-[12px] text-white/20">© 2024 Walhallas Marshal FC. All rights reserved.</p>
+        <div class="flex gap-4">
+          <a href="https://instagram.com/ghostmarshal" target="_blank" class="text-white/40 hover:text-pink-400 transition-colors"><i data-lucide="instagram" class="w-5 h-5"></i></a>
+          <a href="https://wa.me/923139483901" target="_blank" class="text-white/40 hover:text-green-400 transition-colors"><i data-lucide="message-circle" class="w-5 h-5"></i></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- FLOATING CONTACT PANEL (CSS only) -->
+  <div class="contact-panel">
+    <a href="https://wa.me/923139483901" target="_blank" class="contact-btn whatsapp" title="Chat on WhatsApp">
+      <span>💬</span> WhatsApp
+    </a>
+    <a href="mailto:ghostsdddi110@gmail.com" class="contact-btn email" title="Send us an Email">
+      <span>✉️</span> Email
+    </a>
+    <a href="https://instagram.com/ghostmarshal" target="_blank" class="contact-btn instagram" title="Follow on Instagram">
+      <span>📸</span> @ghostmarshal
+    </a>
+  </div>
+
+  <!-- BACK TO TOP -->
+  <button id="backToTop" class="fixed bottom-6 right-6 z-50 w-11 h-11 rounded-full bg-brand-accent/80 backdrop-blur-sm text-brand-dark flex items-center justify-center opacity-0 translate-y-4 pointer-events-none transition-all duration-300 hover:bg-brand-accent" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+    <i data-lucide="arrow-up" class="w-5 h-5"></i>
+  </button>
+
+  <script>
+    lucide.createIcons();
+
+    // ---- PAGE NAVIGATION ----
+    function navigateTo(page) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+      const target = document.getElementById(page + '-page');
+      if (target) target.classList.add('active-page');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      // Update active nav links
+      document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active-link'));
+      const activeLink = document.querySelector(`.nav-link[data-page="${page}"]`);
+      if (activeLink) activeLink.classList.add('active-link');
+      // Close mobile menu
+      closeMobileMenu();
+    }
+
+    // ---- MOBILE MENU ----
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    let menuOpen = false;
+    mobileMenuBtn.addEventListener('click', () => {
+      menuOpen = !menuOpen;
+      mobileMenu.classList.toggle('hidden', !menuOpen);
+    });
+    function closeMobileMenu() {
+      menuOpen = false;
+      mobileMenu.classList.add('hidden');
+    }
+
+    // ---- NAVBAR SCROLL ----
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 50) {
+        navbar.style.background = 'rgba(15,15,15,0.9)';
+        navbar.style.backdropFilter = 'blur(16px)';
+        navbar.style.borderBottom = '1px solid rgba(255,255,255,0.05)';
+      } else {
+        navbar.style.background = 'transparent';
+        navbar.style.backdropFilter = 'none';
+        navbar.style.borderBottom = 'none';
+      }
+    });
+
+    // ---- BACK TO TOP ----
+    const backToTop = document.getElementById('backToTop');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 600) {
+        backToTop.style.opacity = '1';
+        backToTop.style.transform = 'translateY(0)';
+        backToTop.style.pointerEvents = 'auto';
+      } else {
+        backToTop.style.opacity = '0';
+        backToTop.style.transform = 'translateY(16px)';
+        backToTop.style.pointerEvents = 'none';
+      }
+    });
+
+    // ---- FADE IN OBSERVER ----
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+    // ---- CATEGORY FILTER (articles page) ----
+    function filterArticles(category) {
+      const cards = document.querySelectorAll('#articlesGrid .article-card');
+      const btns = document.querySelectorAll('.category-btn');
+      let visible = 0;
+      btns.forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+      cards.forEach(card => {
+        if (category === 'all' || card.dataset.category === category) {
+          card.style.display = '';
+          visible++;
+        } else {
+          card.style.display = 'none';
+        }
+      });
+      document.getElementById('noResults').classList.toggle('hidden', visible > 0);
+    }
+
+    // ---- LOAD MORE ----
+    document.getElementById('loadMoreBtn')?.addEventListener('click', function() {
+      showToast('More articles coming soon!');
+      this.textContent = 'You\'re all caught up!';
+      this.disabled = true;
+      this.classList.add('opacity-50', 'cursor-not-allowed');
+    });
+
+    // ---- NEWSLETTER ----
+    function handleNewsletter(e) {
+      e.preventDefault();
+      const msg = document.getElementById('newsletterMsg');
+      msg.classList.remove('hidden');
+      msg.className = 'mt-3 text-[13px] text-green-400 flex items-center gap-1';
+      msg.innerHTML = '<span>✓</span> Welcome aboard! Check your inbox.';
+      e.target.reset();
+      showToast('Subscribed successfully!');
+    }
+
+    function showToast(message) {
+      const toast = document.createElement('div');
+      toast.className = 'toast fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] px-6 py-3.5 glass-card rounded-full text-sm font-medium flex items-center gap-2';
+      toast.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4 text-green-400"></i> ${message}`;
+      document.body.appendChild(toast);
+      lucide.createIcons();
+      setTimeout(() => { toast.classList.add('show'); }, 10);
+      setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 500); }, 3000);
+    }
+  </script>
+</body>
+</html>
